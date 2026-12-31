@@ -553,9 +553,27 @@ function renderStep2() {
     });
   } else {
     document.getElementById('s2Title').textContent = `${selBrand} · ${selFamily} — 세부 연식·종류 선택`;
+    const parseYearSort = (y) => {
+      const s = String(y || '');
+      const toNum = (yy, mm) => {
+        const yNum = Number(yy);
+        const full = yNum >= 100 ? yNum : (yNum >= 80 ? 1900 + yNum : 2000 + yNum);
+        const mNum = mm ? Math.min(12, Math.max(1, Number(mm))) : 0;
+        return full + (mNum / 100);
+      };
+      const matches = [...s.matchAll(/(\d{2,4})\s*(?:년|\.)?\s*(\d{1,2})?\s*월?/g)]
+        .map(m => ({ y: Number(m[1]), m: m[2] ? Number(m[2]) : 0 }))
+        .filter(o => (o.y >= 1980 && o.y <= 2035) || (o.y >= 0 && o.y <= 35) || (o.y >= 80 && o.y <= 99));
+      const start = matches.length ? toNum(matches[0].y, matches[0].m) : 0;
+      const isOngoing = /현재|출시중|~$|~\s*\)/.test(s) || s.trim().endsWith('~');
+      const end = isOngoing ? 9999 : (matches.length > 1 ? toNum(matches[1].y, matches[1].m) : start);
+      return { start, end };
+    };
     const list = all.filter(c => familyOf(c.m) === selFamily).sort((a,b) => {
-      const mc = a.m.localeCompare(b.m, 'ko');
-      return mc !== 0 ? mc : (a.y||'').localeCompare(b.y||'', 'ko');
+      const ya = parseYearSort(a.y), yb = parseYearSort(b.y);
+      if (yb.start !== ya.start) return yb.start - ya.start;
+      if (yb.end !== ya.end) return yb.end - ya.end;
+      return a.m.localeCompare(b.m, 'ko');
     });
     list.forEach(c => {
       const btn = document.createElement('button');
