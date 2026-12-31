@@ -129,7 +129,7 @@
     background: var(--red); color: #FFFFFF; font-size: 16px; font-weight: 900;
   }
   .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; }
-  .grid2.single-col { grid-template-columns: minmax(0, 1fr); }
+  .big-btn.span-full { grid-column: 1 / -1; }
   .big-btn {
     min-width: 0; width: 100%; max-width: 100%; overflow: hidden;
     min-height: 66px; padding: 13px 13px;
@@ -540,7 +540,7 @@ function renderStep2() {
     }).forEach(fk => {
       const list = groups[fk];
       const btn = document.createElement('button');
-      btn.type = 'button'; btn.className = 'big-btn';
+      btn.type = 'button'; btn.className = 'big-btn' + (fk.length > 10 ? ' span-full' : '');
       btn.innerHTML = `<span>${fk}</span><span class="btn-sub">${list.length > 1 ? list.length + '종 선택 ›' : (list[0].y || '바로 선택')}</span>`;
       btn.addEventListener('click', () => {
         if (list.length === 1) {
@@ -556,7 +556,7 @@ function renderStep2() {
       grid.appendChild(btn);
     });
   } else {
-    grid.classList.add('single-col');
+    grid.classList.remove('single-col');
     document.getElementById('s2Title').textContent = `${selBrand} · ${selFamily} — 세부 연식·종류 선택`;
     const parseYearSort = (y) => {
       const s = String(y || '');
@@ -582,7 +582,7 @@ function renderStep2() {
     });
     list.forEach(c => {
       const btn = document.createElement('button');
-      btn.type = 'button'; btn.className = 'big-btn';
+      btn.type = 'button'; btn.className = 'big-btn' + ((c.m || '').length > 11 || (c.y || '').length > 14 ? ' span-full' : '');
       btn.innerHTML = `<span>${c.m}</span>${c.y ? `<span class="btn-sub">${c.y}</span>` : ''}`;
       btn.addEventListener('click', () => {
         selCar = c;
