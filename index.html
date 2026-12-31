@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://allyeon0325.github.io/carmat-checker/">
 <meta property="og:title" content="이상사카매트 차종·단가 확인표">
-<meta property="og:description" content="제조사부터 구형~신형 차종·매트 종류·옵션까지 한 번에 확인하세요 (1,050개 차종 · 최신 단가)">
+<meta property="og:description" content="제조사부터 연료·구형~신형 차종·매트 종류·옵션까지 한 번에 확인하세요 (1,050개 차종 · 최신 단가)">
 <meta property="og:image" content="https://allyeon0325.github.io/carmat-checker/og-preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -411,7 +411,7 @@ function makePhotoTile(cap, src) {
   return d;
 }
 
-let step = 1, selBrand = null, selFamily = null, selCar = null, selMat = null, selOptIdxs = new Set([0]), selColor = '';
+let step = 1, selBrand = null, selFamily = null, selFuel = null, selCar = null, selMat = null, selOptIdxs = new Set([0]), selColor = '';
 
 function familyOf(m) {
   let s = (m || '').replace(/\([^)]*\)/g, ' ').replace(/·/g, ' ');
@@ -461,14 +461,38 @@ function setStep(n) {
 }
 
 document.getElementById('backBtn').addEventListener('click', () => {
+  if (step === 2 && selFamily && selFuel !== null) {
+    const fams = CARS.filter(c => c.b === selBrand && familyOf(c.m) === selFamily);
+    const fSet = new Set();
+    fams.forEach(c => fuelsOf(c).forEach(fl => fSet.add(fl)));
+    if (fSet.size >= 2) {
+      selFuel = null;
+      renderStep2();
+      return;
+    }
+  }
   if (step === 2 && selFamily) {
     selFamily = null;
+    selFuel = null;
     renderStep2();
   } else if (step > 1) {
     setStep(step - 1);
   }
 });
-document.getElementById('barBtn').addEventListener('click', () => { selFamily = null; setStep(1); });
+document.getElementById('barBtn').addEventListener('click', () => { selFamily = null; selFuel = null; setStep(1); });
+
+const FUEL_ORDER = ['가솔린', '디젤', '하이브리드', '전기', 'LPG', '수소'];
+function fuelsOf(c) {
+  const txt = `${c.m || ''} ${(c.f || []).join(' ')}`;
+  const res = [];
+  if (/가솔린|휘발유/i.test(txt)) res.push('가솔린');
+  if (/디젤/i.test(txt)) res.push('디젤');
+  if (/하이브리드|하브|\bHEV\b/i.test(txt)) res.push('하이브리드');
+  if (/수소|넥쏘/i.test(txt)) res.push('수소');
+  if (/전기|\bEV\d?\b|\bEVX\b|\bBEV\b|아이오닉|모델\s*[3YXY]|폴스타/i.test(txt) && !/HEV/i.test(c.m || '') && !/넥쏘/.test(c.m || '')) res.push('전기');
+  if (/\bLPG\b/i.test(txt)) res.push('LPG');
+  return res;
+}
 
 function checkHtml(c) {
   return `
@@ -549,15 +573,48 @@ function renderStep2() {
           setStep(3);
         } else {
           selFamily = fk;
+          const fSet = new Set();
+          list.forEach(c => fuelsOf(c).forEach(fl => fSet.add(fl)));
+          selFuel = (fSet.size >= 2) ? null : 'ALL';
           renderStep2();
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }
       });
       grid.appendChild(btn);
     });
+  } else if (selFuel === null) {
+    // Fuel selection step before detailed year/variant list!
+    const famCars = all.filter(c => familyOf(c.m) === selFamily);
+    const fuelCounts = {};
+    famCars.forEach(c => fuelsOf(c).forEach(fl => { fuelCounts[fl] = (fuelCounts[fl] || 0) + 1; }));
+    const fuels = FUEL_ORDER.filter(fl => fuelCounts[fl] > 0);
+    document.getElementById('s2Title').textContent = `${selBrand} · ${selFamily} — 연료 선택`;
+
+    const allBtn = document.createElement('button');
+    allBtn.type = 'button'; allBtn.className = 'big-btn span-full';
+    allBtn.innerHTML = `<span>전체 보기</span><span class="btn-sub">${famCars.length}종 전체 연식 보기 ›</span>`;
+    allBtn.addEventListener('click', () => {
+      selFuel = 'ALL';
+      renderStep2();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    grid.appendChild(allBtn);
+
+    fuels.forEach(fl => {
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'big-btn';
+      btn.innerHTML = `<span>${fl}</span><span class="btn-sub">${fuelCounts[fl]}종 선택 ›</span>`;
+      btn.addEventListener('click', () => {
+        selFuel = fl;
+        renderStep2();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      grid.appendChild(btn);
+    });
   } else {
     grid.classList.remove('single-col');
-    document.getElementById('s2Title').textContent = `${selBrand} · ${selFamily} — 세부 연식·종류 선택`;
+    const fuelTag = (selFuel && selFuel !== 'ALL') ? ` (${selFuel})` : '';
+    document.getElementById('s2Title').textContent = `${selBrand} · ${selFamily}${fuelTag} — 세부 연식·종류 선택`;
     const parseYearSort = (y) => {
       const s = String(y || '');
       const toNum = (yy, mm) => {
@@ -574,7 +631,11 @@ function renderStep2() {
       const end = isOngoing ? 9999 : (matches.length > 1 ? toNum(matches[1].y, matches[1].m) : start);
       return { start, end };
     };
-    const list = all.filter(c => familyOf(c.m) === selFamily).sort((a,b) => {
+    const list = all.filter(c => {
+      if (familyOf(c.m) !== selFamily) return false;
+      if (selFuel && selFuel !== 'ALL') return fuelsOf(c).includes(selFuel);
+      return true;
+    }).sort((a,b) => {
       const ya = parseYearSort(a.y), yb = parseYearSort(b.y);
       if (yb.start !== ya.start) return yb.start - ya.start;
       if (yb.end !== ya.end) return yb.end - ya.end;
