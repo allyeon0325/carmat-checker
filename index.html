@@ -406,7 +406,7 @@ function makePhotoTile(cap, src) {
   return d;
 }
 
-let step = 1, selBrand = null, selFamily = null, selCar = null, selMat = null, selOptIdx = 0, selColor = '';
+let step = 1, selBrand = null, selFamily = null, selCar = null, selMat = null, selOptIdxs = new Set([0]), selColor = '';
 
 function familyOf(m) {
   let s = (m || '').replace(/\([^)]*\)/g, ' ').replace(/·/g, ' ');
@@ -600,7 +600,7 @@ function renderStep3() {
     const srcTag = (m.id === 'tpe' && selCar.ts && selCar.ts.length) ? ' · ' + selCar.ts.join('·') : '';
     btn.innerHTML = `<span>${matLabel(m, selCar)}</span><span class="btn-sub">${m.sub}${srcTag}</span>`;
     btn.addEventListener('click', () => {
-      selMat = m; selOptIdx = 0; selColor = m.colors[0] || '';
+      selMat = m; selOptIdxs = new Set([0]); selColor = m.colors[0] || '';
       renderStep4();
       setStep(4);
     });
@@ -629,16 +629,46 @@ function renderStep4() {
   const badgeTxt = is2Seat ? '2인승·밴 전용 구성' : is4Only ? '4인승 전용 구성' : has3Row ? '3열(6·7·9·11인) 포함 구성' : '5인승 전용 (3열 제외)';
   document.getElementById('s4Title').textContent = `${matLabel(selMat, selCar)} — ${badgeTxt}`;
   const activeOpts = filteredOpts.length ? filteredOpts : selMat.opts;
-  if (selOptIdx >= activeOpts.length) selOptIdx = 0;
+  const optKind = (label) => {
+    if (/풀셋/.test(label)) return 'full';
+    if (/트렁크/.test(label)) return 'trunk';
+    return 'floor';
+  };
+  const validSel = [...selOptIdxs].filter(i => i >= 0 && i < activeOpts.length);
+  selOptIdxs = new Set(validSel.length ? validSel : [0]);
+
+  const hasFloorAndTrunk = activeOpts.some(o => optKind(o[0]) === 'floor') && activeOpts.some(o => optKind(o[0]) === 'trunk');
+  if (hasFloorAndTrunk) {
+    document.getElementById('s4Title').innerHTML = `${matLabel(selMat, selCar)} — ${badgeTxt} <span style="display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:#FEF2F2;color:#B91C1C;border:1px solid #F5B5B5;font-size:12px;font-weight:800;vertical-align:middle;">바닥+트렁크 동시 선택</span>`;
+  }
 
   const optList = document.getElementById('optList');
   optList.innerHTML = '';
   activeOpts.forEach((o, idx) => {
+    const kind = optKind(o[0]);
+    const isOn = selOptIdxs.has(idx);
     const btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'opt-row' + (idx === selOptIdx ? ' on' : '');
-    btn.innerHTML = `<span>${o[0]}</span><span class="opt-price">${fmt(o[1])}</span>`;
+    btn.type = 'button'; btn.className = 'opt-row' + (isOn ? ' on' : '');
+    const tagTxt = kind === 'trunk' ? ' (추가 가능)' : '';
+    btn.innerHTML = `<span>${isOn ? '✓ ' : ''}${o[0]}${tagTxt && !isOn ? `<span style="font-size:13px;font-weight:700;opacity:.7;">${tagTxt}</span>` : ''}</span><span class="opt-price">${fmt(o[1])}</span>`;
     btn.addEventListener('click', () => {
-      selOptIdx = idx;
+      if (kind === 'full') {
+        selOptIdxs = new Set([idx]);
+      } else {
+        // Clear any full-set selection
+        for (const i of [...selOptIdxs]) {
+          if (optKind(activeOpts[i][0]) === 'full') selOptIdxs.delete(i);
+        }
+        if (selOptIdxs.has(idx)) {
+          if (selOptIdxs.size > 1) selOptIdxs.delete(idx);
+        } else {
+          // Within same group (floor vs floor, or trunk vs trunk), replace previous
+          for (const i of [...selOptIdxs]) {
+            if (optKind(activeOpts[i][0]) === kind) selOptIdxs.delete(i);
+          }
+          selOptIdxs.add(idx);
+        }
+      }
       renderStep4();
     });
     optList.appendChild(btn);
@@ -719,22 +749,24 @@ function renderStep4() {
 
   document.getElementById('s4CheckBox').innerHTML = `<h2 class="card-title">필수 확인사항</h2>` + checkHtml(selCar);
 
-  const chosen = activeOpts[selOptIdx];
+  const pickedOpts = [...selOptIdxs].sort((a, b) => a - b).map(i => activeOpts[i]);
+  const optsLabel = pickedOpts.map(o => o[0]).join(' + ');
+  const optsTotal = pickedOpts.reduce((s, o) => s + o[1], 0);
   const pickedAcc = ACCESSORIES.filter(a => selAcc.has(a.id));
   const accTotal = pickedAcc.reduce((s, a) => s + a.price, 0);
   const accNames = pickedAcc.map(a => a.name).join(', ');
   const hasUnpriced = pickedAcc.some(a => a.price === 0);
 
-  document.getElementById('totalDesc').textContent = `${matLabel(selMat, selCar)} · ${chosen[0]} · ${selColor}` + (pickedAcc.length ? ` + 기타 ${pickedAcc.length}종` : '');
-  document.getElementById('totalAmt').textContent = fmt(chosen[1] + accTotal) + (hasUnpriced ? ' +α' : '');
+  document.getElementById('totalDesc').textContent = `${matLabel(selMat, selCar)} · ${optsLabel} · ${selColor}` + (pickedAcc.length ? ` + 기타 ${pickedAcc.length}종` : '');
+  document.getElementById('totalAmt').textContent = fmt(optsTotal + accTotal) + (hasUnpriced ? ' +α' : '');
 
   const lines = [
     `[카매트 주문 확인]`,
     `• 차량: ${selCar.b} ${selCar.m} (${selCar.y || '연식 확인'})`,
-    `• 매트: ${matLabel(selMat, selCar)} / ${chosen[0]}`,
+    `• 매트: ${matLabel(selMat, selCar)} / ${optsLabel}`,
     `• 색상: ${selColor}`,
     ...(pickedAcc.length ? [`• 기타 옵션: ${accNames}`] : []),
-    `• 예상 단가: ${fmt(chosen[1] + accTotal)}${hasUnpriced ? ' (+기타 옵션 단가 확인)' : ''} (딜러 판매가 기준)`,
+    `• 예상 단가: ${fmt(optsTotal + accTotal)}${pickedOpts.length > 1 ? ` (${pickedOpts.map(o => `${o[0]} ${fmt(o[1])}`).join(' + ')})` : ''}${hasUnpriced ? ' (+기타 옵션 단가 확인)' : ''} (딜러 판매가 기준)`,
     `• 꼭 확인: ${selCar.f[0] || ''}`
   ];
   document.getElementById('summaryTa').value = lines.join('\n');
