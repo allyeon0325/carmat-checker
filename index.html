@@ -52,56 +52,120 @@
   body {
     margin: 0; background: var(--ground); color: var(--text);
     font-family: Pretendard, system-ui, -apple-system, sans-serif;
-    font-size: 17px; line-height: 1.45; font-variant-numeric: tabular-nums;
+    font-size: 18.5px; line-height: 1.45; font-variant-numeric: tabular-nums;
     word-break: keep-all; overflow-wrap: break-word; -webkit-tap-highlight-color: transparent;
   }
   button, input, textarea { font: inherit; color: inherit; appearance: none; -webkit-appearance: none; }
-  .wrap { max-width: 720px; margin: 0 auto; padding: 16px 16px calc(120px + env(safe-area-inset-bottom)); }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 18px 16px calc(128px + env(safe-area-inset-bottom)); }
 
-  .hdr { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
-  h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+  .hdr { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+  h1 { margin: 0; font-size: 28px; font-weight: 900; letter-spacing: -0.025em; }
   .back-btn {
-    min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px;
-    background: var(--card); color: var(--text); font-size: 15px; font-weight: 800; cursor: pointer;
+    min-height: 46px; padding: 0 16px; border: 2px solid #CBD5E1; border-radius: 999px;
+    background: var(--card); color: var(--text); font-size: 16px; font-weight: 800; cursor: pointer;
+    box-shadow: 0 2px 6px rgb(15 23 42 / .07);
+  }
+  @media (prefers-color-scheme: dark) {
+    .back-btn { border-color: #3B4252; }
   }
 
   /* Progress stepper */
   .steps {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 16px;
   }
   .st {
-    text-align: center; font-size: 13px; font-weight: 800; padding: 7px 2px;
-    border-radius: 10px; background: var(--fill); color: var(--faint);
+    text-align: center; font-size: 15px; font-weight: 800; padding: 10px 2px;
+    border-radius: 12px; background: var(--fill); color: var(--quiet);
+    border: 1.5px solid transparent;
   }
-  .st.on { background: var(--key); color: var(--on-key); }
-  .st.done { background: var(--card); color: var(--text); }
+  .st.on {
+    background: #2563EB; color: #FFFFFF; border-color: #1D4ED8;
+    box-shadow: 0 4px 12px rgb(37 99 235 / .28);
+  }
+  .st.done { background: #DBEAFE; color: #1E40AF; border-color: #93C5FD; }
+  @media (prefers-color-scheme: dark) {
+    .st.done { background: rgb(37 99 235 / .22); color: #93C5FD; border-color: #2563EB; }
+  }
 
-  .search-wrap { position: relative; margin-bottom: 14px; }
+  .search-wrap { position: relative; margin-bottom: 16px; }
   .search-input {
-    width: 100%; min-height: 52px; padding: 10px 48px 10px 16px;
-    border: 0; border-radius: 14px; background: var(--card);
-    font-size: 18px; font-weight: 700; outline: none;
+    width: 100%; min-height: 58px; padding: 12px 52px 12px 18px;
+    border: 2px solid #CBD5E1; border-radius: 16px; background: var(--card);
+    font-size: 19px; font-weight: 700; outline: none;
+    box-shadow: 0 3px 10px rgb(15 23 42 / .07);
   }
-  .search-input::placeholder { color: var(--faint); font-weight: 500; }
+  .search-input:focus {
+    border-color: #2563EB;
+    box-shadow: 0 0 0 3px rgb(37 99 235 / .20);
+  }
+  @media (prefers-color-scheme: dark) {
+    .search-input { border-color: #3B4252; }
+  }
+  .search-input::placeholder { color: var(--faint); font-weight: 600; }
   .clear-x {
-    position: absolute; right: 4px; top: 4px; width: 44px; height: 44px;
-    border: 0; background: transparent; color: var(--quiet); font-size: 24px; font-weight: 700;
+    position: absolute; right: 6px; top: 7px; width: 44px; height: 44px;
+    border: 0; background: transparent; color: var(--quiet); font-size: 26px; font-weight: 700;
     cursor: pointer; display: none;
   }
   .clear-x.show { display: block; }
 
-  .step-q { margin: 4px 2px 12px; font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
-  .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .step-q { margin: 6px 2px 14px; font-size: 23px; font-weight: 900; letter-spacing: -0.02em; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .big-btn {
-    min-height: 62px; padding: 12px 14px; border: 0; border-radius: 16px;
-    background: var(--card); font-size: 18px; font-weight: 800; cursor: pointer;
-    text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 3px;
-    transition: transform 120ms ease-out;
+    min-height: 70px; padding: 14px 16px;
+    border: 2px solid #CBD5E1; border-radius: 18px;
+    background: var(--card); font-size: 20px; font-weight: 900; cursor: pointer;
+    text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 4px;
+    box-shadow: 0 4px 12px rgb(15 23 42 / .09), 0 1px 3px rgb(15 23 42 / .05);
+    transition: transform 110ms ease-out, background 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
   }
-  .big-btn:active { transform: scale(.96); }
-  .big-btn.selected { background: var(--key); color: var(--on-key); }
-  .big-btn.selected .btn-sub { color: var(--on-key); opacity: .8; }
-  .btn-sub { font-size: 13px; font-weight: 600; color: var(--quiet); line-height: 1.2; }
+  @media (prefers-color-scheme: dark) {
+    .big-btn {
+      border-color: #334155;
+      box-shadow: 0 4px 14px rgb(0 0 0 / .42);
+    }
+  }
+  .big-btn:active {
+    transform: scale(.97);
+    background: #2563EB; color: #FFFFFF; border-color: #1D4ED8;
+    box-shadow: 0 0 0 4px rgb(37 99 235 / .26), 0 8px 18px rgb(37 99 235 / .28);
+  }
+  .big-btn:active .btn-sub { color: #FFFFFF; opacity: .92; }
+  .big-btn.selected {
+    background: #2563EB; color: #FFFFFF; border-color: #1D4ED8;
+    box-shadow: 0 0 0 3px rgb(37 99 235 / .26), 0 8px 20px rgb(37 99 235 / .28);
+  }
+  .big-btn.selected .btn-sub { color: #FFFFFF; opacity: .92; }
+  .btn-sub { font-size: 15px; font-weight: 700; color: var(--quiet); line-height: 1.25; }
+
+  /* Brand cards with crisp box shadow & monogram badge */
+  .brand-btn {
+    min-height: 92px; padding: 14px 14px;
+    display: flex; flex-direction: row; align-items: center; gap: 12px;
+  }
+  .brand-badge {
+    width: 48px; height: 48px; border-radius: 14px; flex: 0 0 48px;
+    display: flex; align-items: center; justify-content: center;
+    background: #EEF2FF; color: #1E3A8A; border: 1.5px solid #C7D2FE;
+    font-size: 15px; font-weight: 900; letter-spacing: -0.04em; line-height: 1;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .7);
+  }
+  @media (prefers-color-scheme: dark) {
+    .brand-badge {
+      background: rgb(59 130 246 / .20); color: #BFDBFE; border-color: rgb(96 165 250 / .38);
+    }
+  }
+  .brand-info { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .brand-name { font-size: 21px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.15; }
+  .brand-btn.selected .brand-badge,
+  .brand-btn:active .brand-badge {
+    background: #FFFFFF; color: #1D4ED8; border-color: #FFFFFF;
+    box-shadow: 0 2px 6px rgb(0 0 0 / .16);
+  }
+  .sel-pill {
+    display: inline-block; margin-left: 4px; padding: 2px 7px; border-radius: 999px;
+    background: #FFFFFF; color: #1D4ED8; font-size: 12px; font-weight: 900; vertical-align: middle;
+  }
 
   .card { background: var(--card); border-radius: 20px; padding: 16px 18px; margin-bottom: 12px; }
   .card-title { margin: 0 0 8px; font-size: 17px; font-weight: 800; }
@@ -398,20 +462,59 @@ function checkHtml(c) {
   `;
 }
 
+const BRAND_MARKS = {
+  '현대': 'H',
+  '기아': 'KIA',
+  '제네시스': 'GEN',
+  '테슬라': 'T',
+  'KGM': 'KGM',
+  '르노': 'R',
+  '쉐보레': 'CHV',
+  '벤츠': 'MB',
+  'BMW': 'BMW',
+  '아우디': 'AUDI',
+  '볼보': 'V',
+  '렉서스': 'L',
+  '토요타': 'TYT',
+  '폴스타': 'PS',
+  'BYD': 'BYD',
+  '포드': 'FD',
+  '폭스바겐': 'VW',
+  '포르쉐': 'P',
+  '미니': 'MINI',
+  '지프': 'JEEP',
+  '랜드로버': 'LR',
+  '혼다': 'HD',
+  '푸조': 'PGT',
+  '수입차': 'IMP'
+};
+
+function brandBadgeText(b) {
+  if (BRAND_MARKS[b]) return BRAND_MARKS[b];
+  return (b || '').replace(/\s+/g, '').slice(0, 2);
+}
+
 function renderStep1() {
   const grid = document.getElementById('brandGrid');
   grid.innerHTML = '';
   const brands = BRAND_ORDER.filter(b => CARS.some(c => c.b === b));
   brands.forEach(b => {
     const famCount = new Set(CARS.filter(c => c.b === b).map(c => familyOf(c.m))).size;
+    const isSel = (selBrand === b);
     const btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'big-btn';
-    btn.innerHTML = `<span>${b}</span><span class="btn-sub">${famCount}개 차종</span>`;
+    btn.type = 'button';
+    btn.className = 'big-btn brand-btn' + (isSel ? ' selected' : '');
+    btn.innerHTML = `<span class="brand-badge">${brandBadgeText(b)}</span><span class="brand-info"><span class="brand-name">${b}</span><span class="btn-sub">${famCount}개 차종${isSel ? ' <span class="sel-pill">선택됨</span>' : ''}</span></span>`;
     btn.addEventListener('click', () => {
       selBrand = b;
       selFamily = null;
-      renderStep2();
-      setStep(2);
+      grid.querySelectorAll('.brand-btn').forEach(el => el.classList.remove('selected'));
+      btn.classList.add('selected');
+      setTimeout(() => {
+        renderStep1();
+        renderStep2();
+        setStep(2);
+      }, 140);
     });
     grid.appendChild(btn);
   });
