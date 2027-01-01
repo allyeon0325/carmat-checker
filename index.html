@@ -494,8 +494,31 @@ function renderCars() {
     $('s2Title').innerHTML = '<span class="step-badge">2</span>' + st.b + ' — 차종을 골라 주세요';
     const groups = {};
     all.forEach(c => { const f = familyOf(c); (groups[f] = groups[f] || []).push(c); });
+    const POP = {
+      '현대': ['팰리세이드','그랜져','싼타페','쏘나타','아반떼','투싼','스타리아','아이오닉 5','아이오닉 9','아이오닉 6','캐스퍼','코나','넥쏘','포터','베뉴','스타렉스'],
+      '기아': ['카니발','쏘렌토','스포티지','K5','K8','셀토스','레이','모닝','EV3','EV6','EV9','EV5','EV4','PV5','니로','모하비','K9','K7','K3'],
+      '제네시스': ['GV80','G80','GV70','G90','GV60','G70','GV90','EQ900'],
+      '르노': ['그랑 콜레오스','QM6','XM3','아르카나','SM6','SM5','QM3'],
+      'KGM': ['토레스','렉스턴','티볼리','코란도','액티언','무쏘'],
+      '쉐보레': ['트랙스','트레일블레이저','이쿼녹스','말리부','트래버스','콜로라도','스파크','타호'],
+      '테슬라': ['모델 Y','모델 3','모델 X','모델 S'],
+      'BMW': ['5시리즈','3시리즈','X5','X3','X7','7시리즈','X6','X4','4시리즈','X1','i4','i5','iX'],
+      '벤츠': ['E클래스','GLC','S클래스','GLE','C클래스','CLA','GLA','GLB','GLS','EQE','EQS'],
+      '아우디': ['A6','A4','Q5','Q7','A8','Q3','Q8','e-트론'],
+      '볼보': ['XC60','XC90','XC40','S90','S60','EX30'],
+      '렉서스': ['ES','NX','RX','UX','LX','LS'],
+      '토요타': ['캠리','RAV4','알파드','하이랜더','프리우스','시에나'],
+      'BYD': ['아토3','씰','씨라이언']
+    };
+    const popList = POP[st.b] || [];
+    const popIdx = k => {
+      const i = popList.findIndex(p => k === p || k.replace(/\s+/g,'') === p.replace(/\s+/g,'') || k.startsWith(p));
+      return i === -1 ? 999 : i;
+    };
     Object.keys(groups).sort((a, b) => {
-      const na = Math.max(...groups[a].map(yearStart)), nb = Math.max(...groups[b].map(yearStart));
+      const pa = popIdx(a), pb = popIdx(b);
+      if (pa !== pb) return pa - pb;
+      const na = Math.max(...groups[a].map(c => yearStart(c.y))), nb = Math.max(...groups[b].map(c => yearStart(c.y)));
       if (nb !== na) return nb - na;
       return a.localeCompare(b, 'ko');
     }).forEach(fk => {
