@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>이상사카매트 차종·단가 확인표</title>
-<meta name="description" content="759개 전 연식 차종별 카매트 종류·단가·구분 사항을 제조사부터 한 번에 찾아보는 확인표입니다.">
+<meta name="description" content="761개 전 연식 차종별 카매트 종류·단가·구분 사항을 제조사부터 한 번에 찾아보는 확인표입니다.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://allyeon0325.github.io/carmat-checker/">
 <meta property="og:title" content="이상사카매트 차종·단가 확인표">
@@ -65,7 +65,7 @@
     }
   }
   * { box-sizing: border-box; }
-  html, body { max-width: 100%; overflow-x: hidden; }
+  html, body { width: 100%; max-width: 100%; overflow-x: clip; }
   body {
     margin: 0; background: var(--ground); color: var(--text);
     font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
@@ -74,7 +74,8 @@
     border-top: 4px solid var(--red);
   }
   button, input, textarea { font: inherit; color: inherit; appearance: none; -webkit-appearance: none; }
-  .wrap { max-width: 720px; margin: 0 auto; padding: 18px 16px calc(128px + env(safe-area-inset-bottom)); }
+  .wrap { width: 100%; max-width: 720px; min-width: 0; margin: 0 auto; padding: 18px 14px calc(128px + env(safe-area-inset-bottom)); overflow-x: clip; }
+  section, .card, .crumb, .grid2 { min-width: 0; max-width: 100%; }
 
   .hdr { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
   h1 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.025em; color: var(--text); }
@@ -369,6 +370,11 @@ function optList() {
   const m = st.car.m[st.mat];
   if (!m) return [];
   let g = (m.sg && m.sg[st.seat]) ? m.sg[st.seat] : (m.g || []);
+  const sn = seatNum(st.seat);
+  if (st.mat === 'qset' && sn > 0 && sn <= 5) {
+    const filtered = (g || []).filter(o => !String(o).includes('3열'));
+    if (filtered.length) return filtered;
+  }
   return g || [];
 }
 function priceOpts() {
@@ -599,6 +605,17 @@ function renderFuels() {
   });
 }
 
+function seatNum(s) {
+  const m = String(s || '').match(/(\d+)/);
+  return m ? parseInt(m[1], 10) : 0;
+}
+function filterSeatNote(note, seat) {
+  const n = seatNum(seat);
+  if (!note) return '';
+  if (n > 0 && n <= 5 && note.trim() === '3열 추가구매') return '';
+  return note;
+}
+
 function renderMats() {
   const grid = $('matGrid'); grid.innerHTML = '';
   const list = matList();
@@ -610,7 +627,7 @@ function renderMats() {
     const meta = MATS[id], m = st.car.m[id];
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'big-btn' + ((meta.name || '').length > 10 ? ' span-full' : '');
+    btn.className = 'big-btn';
     btn.innerHTML = '<span>' + meta.name + '</span><span class="btn-sub">' + (m.src || meta.sub || '') + '</span>';
     btn.addEventListener('click', () => {
       st.mat = id; resetFrom('mat');
@@ -635,7 +652,8 @@ function renderOpts() {
     btn.addEventListener('click', () => { st.opt = o; advance(6); });
     grid.appendChild(btn);
   });
-  const note = [m.note || '', (m.gn && m.gn[st.seat]) ? m.gn[st.seat] : ''].join(' ').trim();
+  const fNote = filterSeatNote(m.note, st.seat);
+  const note = [fNote, (m.gn && m.gn[st.seat]) ? m.gn[st.seat] : ''].join(' ').trim();
   $('optNote').textContent = note;
   $('optNote').classList.toggle('hidden', !note);
 }
@@ -688,7 +706,8 @@ function renderFinal() {
   });
   const cNote = $('colorNote');
   const notes = [];
-  if (m.note) notes.push(m.note);
+  const fNote = filterSeatNote(m.note, st.seat);
+  if (fNote) notes.push(fNote);
   if (m.src === '카메론') notes.push('카메론 TPE는 블랙·브라운 2색만 가능');
   if (st.mat === 'tpe' && m.src === '아이칸' && ['현대','기아','제네시스','KGM','르노','쉐보레'].includes(st.car.b)) notes.push('아이칸 TPE 국산 5색');
   if (st.mat === 'full') notes.push('샤오토 풀커버 · 실제 가능한 색상만 표시');
@@ -735,7 +754,7 @@ function renderFinal() {
     '• 색상: ' + st.color,
     ...(pickedAcc.length ? ['• 기타 옵션: ' + pickedAcc.map(a => a.name).join(', ')] : []),
     '• 예상 단가: ' + fmt(optsTotal + accTotal) + (picked.length > 1 ? ' (' + picked.map(o => o[0] + ' ' + fmt(o[1])).join(' + ') + ')' : '') + (hasUnpriced ? ' (+기타 옵션 단가 확인)' : '') + ' (딜러 판매가 기준)',
-    ...(m.note ? ['• 확인: ' + m.note] : []),
+    ...(filterSeatNote(m.note, st.seat) ? ['• 확인: ' + filterSeatNote(m.note, st.seat)] : []),
     ...((m.gn && m.gn[st.seat]) ? ['• 구분 확인: ' + m.gn[st.seat]] : [])
   ];
   $('summaryTa').value = lines.join('\n');
